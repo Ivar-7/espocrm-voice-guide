@@ -15,3 +15,5 @@ services:
         value: "2"
       - key: SESSION_IDLE_TIMEOUT_MS
         value: "300000"
+      - key: KEEPALIVE_INTERVAL_MS
+        value: "720000"

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { config } from './config.js';
+import { startKeepAlive } from './keepAlive.js';
 import { SessionManager } from './session/SessionManager.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -33,13 +34,17 @@ wss.on('connection', (ws) => {
   sessionManager.attach(ws);
 });
 
+let stopKeepAlive: () => void = () => undefined;
+
 server.listen(config.PORT, () => {
   console.log(`[Cedar] Server listening on http://localhost:${config.PORT}`);
   console.log(`[Cedar] Gemini Live model: ${config.GEMINI_LIVE_MODEL}`);
+  stopKeepAlive = startKeepAlive(config.KEEPALIVE_URL, config.KEEPALIVE_INTERVAL_MS);
 });
 
 const handleShutdown = async (signal: string) => {
   console.log(`[Cedar] Received ${signal}, closing active browser sessions...`);
+  stopKeepAlive();
   await sessionManager.shutdownAll();
   wss.close();
   server.close(() => process.exit(0));

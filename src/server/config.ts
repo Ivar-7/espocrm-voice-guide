@@ -17,7 +17,9 @@ const EnvSchema = z.object({
   VIEWPORT_WIDTH: z.coerce.number().int().default(1280),
   VIEWPORT_HEIGHT: z.coerce.number().int().default(800),
   MAX_CONCURRENT_SESSIONS: z.coerce.number().int().min(1).max(10).default(2),
-  SESSION_IDLE_TIMEOUT_MS: z.coerce.number().int().min(30_000).default(300_000)
+  SESSION_IDLE_TIMEOUT_MS: z.coerce.number().int().min(30_000).default(300_000),
+  KEEPALIVE_URL: z.string().url().optional(),
+  KEEPALIVE_INTERVAL_MS: z.coerce.number().int().min(60_000).default(12 * 60 * 1000)
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;
@@ -31,5 +33,10 @@ export const config: AppConfig = EnvSchema.parse({
   VIEWPORT_WIDTH: process.env.VIEWPORT_WIDTH,
   VIEWPORT_HEIGHT: process.env.VIEWPORT_HEIGHT,
   MAX_CONCURRENT_SESSIONS: process.env.MAX_CONCURRENT_SESSIONS,
-  SESSION_IDLE_TIMEOUT_MS: process.env.SESSION_IDLE_TIMEOUT_MS
+  SESSION_IDLE_TIMEOUT_MS: process.env.SESSION_IDLE_TIMEOUT_MS,
+  KEEPALIVE_URL:
+    process.env.KEEPALIVE_URL?.trim() ||
+    process.env.RENDER_EXTERNAL_URL?.trim() ||
+    undefined,
+  KEEPALIVE_INTERVAL_MS: process.env.KEEPALIVE_INTERVAL_MS
 });
