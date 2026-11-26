@@ -1,5 +1,8 @@
 # Cedar — Live Voice Onboarding Agent for EspoCRM
 
+- **Live Demo:** https://espocrm-voice-guide.onrender.com
+- **Repository:** https://github.com/Ivar-7/espocrm-voice-guide
+
 A real-time, voice-driven AI agent that operates [EspoCRM's public demo](https://demo.us.espocrm.com/) inside a live Chromium browser, guiding users end-to-end through creating a Contact while narrating every action, verifying DOM state, and handling mid-task interruptions.
 
 ---
