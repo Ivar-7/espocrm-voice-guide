@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cedar — Live Voice Guide for EspoCRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="studio-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Cedar</span>
+          <span class="brand-divider">/</span>
+          <span class="brand-subtitle">EspoCRM Contact Onboarding</span>
+        </div>
+
+        <div class="address-pill" title="Live remote browser URL">
+          <span id="conn-dot" class="conn-dot idle"></span>
+          <span id="route-display" class="route-text">demo.us.espocrm.com</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-reset" class="btn-ghost" disabled>Reset CRM</button>
+          <button id="btn-end" class="btn-ghost danger" disabled>End Session</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage-pane">
+          <div class="browser-frame">
+            <canvas id="viewport-canvas" width="1280" height="800"></canvas>
+
+            <div id="action-toast" class="action-toast hidden">
+              <span class="toast-pulse"></span>
+              <span id="action-toast-text">Navigating EspoCRM...</span>
+            </div>
+
+            <div id="launch-overlay" class="launch-overlay">
+              <div class="launch-card">
+                <div class="hero-orb-wrap">
+                  <canvas id="hero-orb" class="hero-orb"></canvas>
+                </div>
+                <p class="eyebrow">LIVE VOICE + BROWSER AGENT · ESPOCRM</p>
+                <h1 class="hero-title">
+                  Talk naturally. Watch it <em>operate EspoCRM</em> live.
+                </h1>
+                <p class="hero-copy">
+                  Ask Cedar to walk you through creating a contact, supply details by voice,
+                  or interrupt halfway through to change a name before it saves.
+                </p>
+
+                <div class="capability-pills">
+                  <span>Real Playwright Chromium</span>
+                  <span>Instant Barge-in</span>
+                  <span>DOM-Verified Save</span>
+                </div>
+
+                <div class="launch-actions">
+                  <button id="btn-start-voice" class="btn-primary">
+                    Start Live Voice Demo
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <button id="btn-start-text" class="btn-secondary">
+                    Start without mic
+                  </button>
+                </div>
+
+                <p id="launch-status" class="launch-status hidden"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="rail-pane">
+          <div class="orb-header">
+            <div class="rail-orb-wrap">
+              <canvas id="rail-orb" class="rail-orb"></canvas>
+            </div>
+            <div class="orb-meta">
+              <div class="orb-title-row">
+                <span class="orb-name">Cedar</span>
+                <span id="agent-badge" class="agent-badge idle">Standby</span>
+              </div>
+              <p id="agent-status-text" class="orb-sub">
+                Click Start to connect voice &amp; browser.
+              </p>
+            </div>
+            <button id="btn-mute" class="icon-btn" title="Mute / Unmute microphone" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+            </button>
+          </div>
+
+          <section class="rail-section steps-section">
+            <div class="section-heading">
+              <span>Workflow Progress</span>
+              <span class="section-tag">Create Contact</span>
+            </div>
+            <ol id="workflow-steps" class="steps-list"></ol>
+          </section>
+
+          <section class="rail-section feed-section">
+            <div class="section-heading">
+              <span>Live Transcript &amp; Actions</span>
+              <span class="section-tag">Verified DOM</span>
+            </div>
+            <div id="session-feed" class="session-feed">
+              <div class="feed-empty">
+                Start the demo to talk live with Cedar while it navigates EspoCRM on screen.
+              </div>
+            </div>
+          </section>
+
+          <div class="composer-wrap">
+            <div class="prompt-chips" id="prompt-chips">
+              <button type="button" class="chip" data-prompt="Walk me through creating a new contact.">
+                Walk me through it
+              </button>
+              <button type="button" class="chip" data-prompt="Add Maya Lin at Intelacard, email maya@intelacard.com, phone 555-0192.">
+                Fill sample contact
+              </button>
+              <button type="button" class="chip" data-prompt="Wait, change the last name to Brooks before saving.">
+                Correct last name
+              </button>
+              <button type="button" class="chip" data-prompt="Looks good, go ahead and save it.">
+                Confirm &amp; save
+              </button>
+            </div>
+            <form id="text-form" class="text-form">
+              <input
+                id="text-input"
+                type="text"
+                placeholder="Speak anytime, or type an instruction..."
+                autocomplete="off"
+                disabled
+              />
+              <button id="btn-send" type="submit" class="btn-send" disabled>Send</button>
+            </form>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
