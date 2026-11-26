@@ -1,25 +1,78 @@
+# Cedar — Live Voice Onboarding Agent for EspoCRM
 
-Software Engineer (Voice AI & Browser Automation)Cedric | Remote 
-About CedricCedric builds live AI agents for software onboarding and training. A user can ask, “How do I move this deal to the next stage?” and watch Cedric open the deal and walk them through the steps. If they interrupt with a follow-up, Cedric answers in the context of what’s on screen. You’ll work directly with the founders.
-The roleYou’ll take a product you’ve never used, learn how its customers use it and build a voice agent that can guide someone through a real workflow. You’ll own each demo from your first walkthrough through customer testing.
-What you’ll do
-Learn the product. Explore web apps, help centers and documentation. Map the screens, actions and decisions involved in the workflows customers need to learn.
-Build interactive demos. Connect the agent to the browser so it can navigate the interface, use the right controls and verify that each action succeeded.
-Build the voice experience. Connect speech recognition, the model and speech output. Keep what the agent says in sync with what’s on screen, including when a user interrupts or changes direction.
-Test real conversations. Ask questions out of order, change an instruction halfway through and try requests the product can’t handle. Find where the agent loses context or reports success too early.
+**Live Demo:** https://espocrm-voice-guide.onrender.com
 
-What you bring
-Strong Python or TypeScript skills and experience shipping working software.
-Hands-on experience with LLMs, tool calling and agents that take actions in software.
-Practical experience with at least one of the following: real-time voice AI, browser automation or web crawling.
-The ability to trace a failed interaction back to its cause. You can tell whether the agent misunderstood the user, chose the wrong action or misread the screen.
-Product judgement. You notice when an answer is accurate but too slow, poorly timed or confusing to a first-time user.
-Clear written English. You can explain how your system works, why you made a technical choice and where it still falls short.
+Cedar is a real-time, voice-driven AI onboarding agent that operates [EspoCRM's public demo](https://demo.us.espocrm.com/) inside a live Chromium browser. Talk to it naturally, watch it navigate and fill EspoCRM in sync with its speech, interrupt it mid-sentence to change a detail before saving, and inspect the verified saved record right on screen.
 
-How to applyBuild a small voice-driven agent that operates EspoCRM's public demo through the browser. Pick one workflow and make it work end to end. You could create a contact or move an opportunity to another pipeline stage. A prototype is enough.
-EspoCRM: https://demo.us.espocrm.com/Apply here: https://form.typeform.com/to/aw1pdlTo
-When we open your demo, we’ll try three things:
-Talk to it. We’ll ask the agent to guide us through your chosen workflow and watch it navigate the CRM as it speaks.
-Complete the task. We’ll give it the details it needs and check the result on screen. If your workflow creates a contact, for example, we should be able to open the saved record.
-Interrupt it. We might correct a name before the agent clicks Save or ask a question halfway through. We’ll look at whether it understands the change, asks for clarification when needed and accurately explains what it did.
-See an example here from our website: supercedric.com/demos/sample-crm
+---
+
+## Try These Three Things in the Live Demo
+
+1. **Talk to it:** Click **Start Live Voice Demo** (or **Start without mic** to test via text) and ask Cedar to walk you through creating a new Contact. Watch it open **Contacts → Create Contact** with a live visual spotlight over each control.
+2. **Complete the task:** Give it details like *"Add Maya Lin at Intelacard, email maya@intelacard.com, phone 555-0192."* Cedar populates the fields and links the `Intelacard` Account via EspoCRM's autocomplete without saving prematurely.
+3. **Interrupt & correct it:** Mid-flow, say *"Wait, change the last name to Brooks before saving"* or ask *"What fields are required?"* Cedar flushes its audio queue immediately on barge-in, updates only the requested field, confirms what's on screen, and—once you approve—saves and verifies the live `#Contact/view/<id>` record.
+
+---
+
+## Engineering Highlights
+
+- **Real-Time Bidirectional Voice (`@google/genai` Live API):** Streams 16kHz PCM microphone audio from a dedicated `AudioWorklet` directly to `gemini-2.5-flash-native-audio-preview-12-2025` and plays back gapless 24kHz PCM audio with an instant `flush()` on `serverContent.interrupted` for crisp barge-in handling.
+- **Deterministic Playwright Automation + DOM Verification:** Rather than slow, fragile coordinate clicking, Cedar exposes structured, verified browser tools (`navigate_to_contacts`, `open_create_contact_form`, `fill_contact_fields`, `save_contact`, `search_and_open_contact`, `get_screen_state`). Every tool highlights the target element on screen, executes the action, and returns live DOM state + validation errors—never reporting false success.
+- **EspoCRM Product Nuance Built In:** Handles EspoCRM's custom Selectize dropdowns (`Salutation`, `Phone Type`), Account autocomplete linking, and relationship-bound `Title` fields (explaining clearly if a user asks to set a Title before linking an Account).
+- **Live Browser Streaming Over One WebSocket:** Streams headless Chromium frames via Chrome DevTools Protocol (`Page.startScreencast`) onto an interactive `<canvas>` with pointer click & scroll forwarding, synchronized to a 6-step workflow progress tracker.
+
+---
+
+## Architecture & Codebase
+
+See **[ARCHITECTURE.md](./ARCHITECTURE.md)** for the full system diagram, module-by-module breakdown, and design rationale.
+
+```text
+src/
+├── shared/protocol.ts                  # Typed WebSocket protocol & screen state
+├── server/
+│   ├── index.ts                        # Express static server, /health, WebSocket server
+│   ├── config.ts                       # Zod-validated environment config
+│   ├── keepAlive.ts                    # 12-minute self-pinger for Render free tier
+│   ├── session/SessionManager.ts       # Per-visitor browser + voice lifecycle & idle timeout
+│   ├── browser/
+│   │   ├── selectors.ts                # EspoCRM DOM & Selectize selector map
+│   │   └── EspoCrmController.ts        # Playwright controller, auto-login, CDP screencast & spotlight
+│   └── voice/
+│       ├── systemPrompt.ts             # Voice pacing, verification & interruption instructions
+│       ├── tools.ts                    # Gemini FunctionDeclarations & tool dispatcher
+│       └── GeminiLiveBridge.ts         # Gemini Live session, barge-in & transcription bridge
+└── client/
+    ├── index.html                      # Studio UI shell
+    ├── public/
+    │   ├── favicon.svg                 # Cedar amber-orb app icon
+    │   └── pcmWorklet.js               # 16kHz Int16 PCM AudioWorkletProcessor
+    └── src/
+        ├── main.ts                     # Client bootstrap & event orchestration
+        ├── styles/main.css             # Warm obsidian & burnished-amber studio theme
+        ├── audio/                      # AudioCapture.ts & AudioPlayback.ts (with barge-in flush)
+        ├── network/SessionClient.ts    # Typed WebSocket client
+        └── ui/                         # ViewportCanvas.ts, VoiceOrb.ts, SessionRail.ts
+```
+
+---
+
+## Quick Start (Local)
+
+```bash
+# 1. Install dependencies and Playwright Chromium
+npm install
+npx playwright install chromium
+
+# 2. Configure environment
+echo "GEMINI_API_KEY=your_api_key_here" > .env
+
+# 3. Build and run
+npm run build
+npm start
+# Open http://localhost:3000
+```
+
+## Deployment (Render Docker Blueprint)
+
+This repo ships with a production [`Dockerfile`](./Dockerfile) (`mcr.microsoft.com/playwright:v1.52.0-noble`) and [`render.yaml`](./render.yaml). Deploy via **Render → New → Blueprint**, add `GEMINI_API_KEY`, and Render builds and serves the app automatically with `/health` checks and 12-minute keep-alive pings.
